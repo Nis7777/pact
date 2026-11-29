@@ -250,6 +250,8 @@ final class AppModel {
     var presentedPartnerJoined = false
     /// A streak milestone (Day 7, 30, 50, 90): the celebration, then the share card. Once per phone.
     var presentedPactMilestone: PactMilestone?
+    /// "Day sealed": both of you finished every habit today (the Day number). Once per day, per phone.
+    var presentedDaySealed: Int?
     /// Shared XP and rank, recomputed with the state.
     private(set) var xp = CoupleXP(total: 0, today: 0, rank: Ranks.all[0], next: Ranks.all[1])
 
@@ -521,6 +523,7 @@ final class AppModel {
         evaluateRankUp()
         evaluateMilestone()
         evaluatePactMilestone()
+        evaluateDaySealed()
         evaluateRecap()
         evaluateBadges()
     }

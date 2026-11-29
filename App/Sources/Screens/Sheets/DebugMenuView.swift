@@ -27,6 +27,7 @@ struct DebugMenuView: View {
                     Button("Simulate rank-up") {
                         present { model.presentedRankUp = Ranks.next(after: model.xp.rank) ?? model.xp.rank }
                     }
+                    Button("Show Day sealed") { present { model.presentedDaySealed = model.myToday?.dayNumber ?? 1 } }
                 }
                 if model.isMock {
                     Section("Who") {

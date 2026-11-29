@@ -51,8 +51,17 @@ The widget, the Lock Screen (Live Activity) and notifications are often the whol
 - **Notifications:** specific, well timed, human. Mention the partner when it's true ("Maya's done and waiting 👀").
   Never more than one nudge a day about the same thing.
 
+## Signature moment: "Day sealed"
+
+When both of you finish every habit of the day: full screen, both characters cheering, confetti, the title in
+coral, the streak with the living flame, "See you tomorrow". Once per day per phone, never stacked on another
+celebration (`AppModel+DaySealed.swift`, `DaySealedView.swift`; debug menu → "Show Day sealed").
+
+## On the Home Screen
+
+The couple widgets put a sage ✓ on whoever finished today (`DoneBadge` in `Widgets/CouplesWidgets.swift`).
+
 ## Next steps (not built yet)
 
-- A full-screen "Day sealed" moment when you both finish: both characters cheering.
-- The characters' mood on the widgets and the Live Activity.
+- The characters' mood on the Live Activity.
 - Rank-ups that change how the characters look (an earned accessory or frame).

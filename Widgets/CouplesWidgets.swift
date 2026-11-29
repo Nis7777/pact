@@ -102,7 +102,8 @@ struct SmallWidgetView: View {
                     .trim(from: 0, to: max(0.02, progress))
                     .stroke(Color.gold, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                WidgetBusts(a: s.avatarA ?? Avatar(characterID: s.characterA), b: s.characterB.isEmpty ? nil : (s.avatarB ?? Avatar(characterID: s.characterB)))
+                WidgetBusts(a: s.avatarA ?? Avatar(characterID: s.characterA), b: s.characterB.isEmpty ? nil : (s.avatarB ?? Avatar(characterID: s.characterB)),
+                            doneA: s.doneA, doneB: s.doneB)
                     .padding(10)
                     .clipShape(Circle())
                     .padding(6)
@@ -124,16 +125,22 @@ struct WidgetBusts: View {
     var a: Avatar
     /// nil: B hasn't joined, draw the dashed outline.
     var b: Avatar?
+    /// Each of you finished today: a small sage ✓ on your bust (the characters' mood, docs/DESIGN_LANGUAGE.md).
+    var doneA = false
+    var doneB = false
 
     var body: some View {
         GeometryReader { geo in
+            let badge = max(14, geo.size.height * 0.2)
             HStack(alignment: .bottom, spacing: -geo.size.width * 0.14) {
                 CharacterView(avatar: a, pose: .bust)
                     .frame(height: geo.size.height * 0.88)
+                    .overlay(alignment: .bottomLeading) { if doneA { DoneBadge(size: badge) } }
                     .zIndex(1)
                 if let b {
                     CharacterView(avatar: b, pose: .bust)
                         .frame(height: geo.size.height)
+                        .overlay(alignment: .bottomTrailing) { if doneB { DoneBadge(size: badge) } }
                 } else {
                     Image("partner_outline").resizable().scaledToFit()
                         .frame(height: geo.size.height * 1.7, alignment: .top)
@@ -152,7 +159,8 @@ struct MediumWidgetView: View {
     var body: some View {
         let s = entry.snapshot
         HStack(spacing: 14) {
-            WidgetBusts(a: s.avatarA ?? Avatar(characterID: s.characterA), b: s.characterB.isEmpty ? nil : (s.avatarB ?? Avatar(characterID: s.characterB)))
+            WidgetBusts(a: s.avatarA ?? Avatar(characterID: s.characterA), b: s.characterB.isEmpty ? nil : (s.avatarB ?? Avatar(characterID: s.characterB)),
+                            doneA: s.doneA, doneB: s.doneB)
                 .frame(width: 150)
                 .padding(.top, 6)
                 .padding(.bottom, -16)
@@ -548,5 +556,20 @@ struct SetupGate<Content: View>: View {
         } else {
             content()
         }
+    }
+}
+
+/// A small sage ✓ with a white rim: "done today".
+struct DoneBadge: View {
+    var size: CGFloat
+
+    var body: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: size * 0.5, weight: .heavy))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(Color.sage))
+            .overlay(Circle().stroke(Color.white, lineWidth: max(1.5, size * 0.1)))
+            .accessibilityLabel("Done today")
     }
 }

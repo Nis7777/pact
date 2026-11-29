@@ -56,6 +56,10 @@ struct MainView: View {
         .fullScreenCover(item: $model.presentedRankUp) { rank in
             RankUpView(rank: rank)
         }
+        .fullScreenCover(isPresented: Binding(get: { model.presentedDaySealed != nil },
+                                              set: { if !$0 { model.presentedDaySealed = nil } })) {
+            DaySealedView(day: model.presentedDaySealed ?? 0) { model.presentedDaySealed = nil }
+        }
         .fullScreenCover(item: $model.presentedPactMilestone) { m in
             MilestoneShareView(milestone: m, celebrate: true) { model.presentedPactMilestone = nil }
         }
