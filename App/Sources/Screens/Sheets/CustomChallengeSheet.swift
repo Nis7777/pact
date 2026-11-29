@@ -171,7 +171,7 @@ struct CustomChallengeSheet: View {
                             .font(.app(14, .semibold))
                             .foregroundStyle(on ? Color.white : Color.textPrimary)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 34)
+                            .frame(height: 44)
                             .background(Capsule().fill(on ? Color.coral : Color.ivory))
                     }
                     .buttonStyle(PressableStyle())
@@ -260,10 +260,12 @@ struct CustomChallengeSheet: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 22))
                                 .foregroundStyle(Color.textSecondary.opacity(0.5))
+                                .frame(width: 44, height: 44)   // touch target; the glyph stays 22 pt
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Remove \(idea.title)")
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 4)   // the 44 pt × sets the row height (same as before)
                     if i < ideas.count - 1 || ideas.count < Challenges.customMaxRules {
                         Divider()
                     }
@@ -327,6 +329,8 @@ struct CustomChallengeSheet: View {
                 .foregroundStyle(enabled ? Color.coral : Color.textSecondary.opacity(0.35))
                 .frame(width: size, height: size)
                 .background(Circle().fill(enabled ? Color.peach : Color.ivory))
+                .frame(width: max(size, 44), height: max(size, 44))   // touch target ≥ 44 pt
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
         .disabled(!enabled)

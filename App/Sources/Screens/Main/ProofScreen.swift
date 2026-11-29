@@ -128,7 +128,7 @@ struct ProofScreen: View {
         let n = model.unreactedPartnerCheckIns.count
         return HStack(spacing: 8) {
             Circle()
-                .fill(n > 0 ? Color.highlight : Color.sage)
+                .fill(n > 0 ? Color.gold : Color.sage)
                 .frame(width: 7, height: 7)
             Text(n > 0 ? "\(n) to review" : "All caught up")
                 .font(.app(14, .medium))
@@ -168,7 +168,7 @@ struct ProofStatus: Equatable {
 
     var color: Color {
         switch self.tone {
-        case .pending: return .highlight
+        case .pending: return .gold   // caramel: everyday "to do"; coral is only for achievements (BRAND.md)
         case .approved: return .sage
         case .questioned: return .gold
         case .neutral: return .textSecondary.opacity(0.5)
@@ -226,7 +226,7 @@ struct ProofTile: View {
                     .overlay(alignment: .topTrailing) {
                         if status.tone == .pending, checkIn.memberID != model.meID {
                             Circle()
-                                .fill(Color.highlight)
+                                .fill(Color.gold)
                                 .frame(width: 10, height: 10)
                                 .overlay(Circle().stroke(Color.white, lineWidth: 2))
                                 .padding(10)
