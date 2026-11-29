@@ -104,9 +104,16 @@ struct TodayView: View {
     private var header: some View {
         let ring = checkedToday
         let banner = topBanner
+        // Character genre: each of you reacts to the day, and one human line says where you two are.
+        let moodA = warmup ? nil : CoupleMood.mood(model.todayA, hour: hour)
+        let moodB = warmup ? nil : CoupleMood.mood(model.todayB, hour: hour)
+        let iAmA = model.memberA?.id == model.meID
+        let line = CoupleMood.line(me: iAmA ? moodA : moodB, partner: iAmA ? moodB : moodA,
+                                   partnerName: model.partnerName)
         return PactCardCompact(data: model.pactCard, done: ring.done, total: ring.total, status: statusLine,
                                shields: model.state.streakShields, bannerIcon: banner?.icon,
-                               bannerText: banner?.text, onBanner: { if let banner { openBanner(banner) } }) {
+                               bannerText: banner?.text, onBanner: { if let banner { openBanner(banner) } },
+                               moodA: moodA, moodB: moodB, moodLine: line) {
             if !warmup { menu }
         }
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))

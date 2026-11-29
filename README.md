@@ -12,6 +12,7 @@ the two phones share facts through CloudKit and each computes everything with th
 - `docs/TEST_CHECKLIST.md`: what to tap through in the Simulator
 - `docs/APPLE_SETUP.md`: identifiers, App Store Connect, subscriptions, iCloud and TestFlight, step by step
 - `docs/BRAND.md`: the locked colour palette and the coral rule
+- `docs/DESIGN_LANGUAGE.md`: the design genre (character), how the characters react, voice and rules. Read it first
 - `docs/APP_STORE_CONNECT_PROMPT.md`: a ready-to-paste prompt that sets up the App Store Connect record
 - `reference/`: design mockups (visual direction only)
 - `ArtSource/`: the original character art (already imported into `Shared/Assets.xcassets`)

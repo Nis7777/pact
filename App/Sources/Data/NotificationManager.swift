@@ -88,7 +88,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             if model.state.phase != .active && model.state.phase != .warmup && model.state.phase != .betweenRounds {
                 continue
             }
-            var body = dayNumber.map { "Day \($0). \(ruleCount) rules today." } ?? "\(ruleCount) rules today."
+            // Sounds like a person (docs/DESIGN_LANGUAGE.md), not a to-do app.
+            let habits = ruleCount == 1 ? "1 habit" : "\(ruleCount) habits"
+            var body = dayNumber.map { "Day \($0). \(habits) today. Let's go ☀️" } ?? "\(habits) today. Let's go ☀️"
             if offset == 0, let p = model.partnerToday, p.items.contains(where: { $0.isChecked }) {
                 body += " \(model.partnerName) is already up."
             }
@@ -103,10 +105,16 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
                 let hours = max(1, Int(ceil(cal.startOfDay(for: now).addingTimeInterval(86_400).timeIntervalSince(fire) / 3600)))
                 let body: String
                 if t.remaining > 0 {
-                    let rules = t.remaining == 1 ? "1 rule" : "\(t.remaining) rules"
-                    body = "\(rules) left\(picMissing ? " and your progress pic" : ""). \(hours) hours to go."
+                    let rules = t.remaining == 1 ? "1 habit" : "\(t.remaining) habits"
+                    let pic = picMissing ? " and your progress pic" : ""
+                    // The partner being done only becomes more true as the day goes on, so it's safe to say now.
+                    if let p = model.partnerToday, p.isComplete {
+                        body = "\(model.partnerName)'s done and waiting 👀 \(rules) left\(pic), \(hours) hours to go."
+                    } else {
+                        body = "\(rules) left\(pic). \(hours) hours to go, you've got this."
+                    }
                 } else {
-                    body = "Rules done. Just your progress pic left. \(hours) hours to go."
+                    body = "Habits done 🙌 Just your progress pic left. \(hours) hours to go."
                 }
                 schedule(id: ID.evening, title: Brand.appName, body: body, at: fire, route: "today")
             }

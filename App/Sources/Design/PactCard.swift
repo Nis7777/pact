@@ -388,6 +388,11 @@ struct PactCardCompact<Trailing: View>: View {
     var bannerIcon: String? = nil
     var bannerText: String? = nil
     var onBanner: (() -> Void)? = nil
+    /// How each of you is doing today (badge + a hop when done). nil hides the badge.
+    var moodA: MemberMood? = nil
+    var moodB: MemberMood? = nil
+    /// One human line about the day ("Maya's done. You've got 2 left 👀"), above the status line.
+    var moodLine: String? = nil
     @ViewBuilder var trailing: Trailing
 
     private var progress: Double { total == 0 ? 0 : Double(done) / Double(total) }
@@ -426,13 +431,11 @@ struct PactCardCompact<Trailing: View>: View {
             }
             .foregroundStyle(Color.white)
             HStack(spacing: 0) {
-                BustCircle(avatar: data.avatarA, size: 64, ring: .white, ringWidth: 2, fill: Color.white.opacity(0.92))
-                    .accessibilityHidden(true)
+                MoodBust(avatar: data.avatarA, mood: moodA)
                 Spacer(minLength: 8)
                 ring
                 Spacer(minLength: 8)
-                BustCircle(avatar: data.avatarB, size: 64, ring: .white, ringWidth: 2, fill: Color.white.opacity(0.92))
-                    .accessibilityHidden(true)
+                MoodBust(avatar: data.avatarB, mood: moodB)
             }
             .padding(.horizontal, 6)
             if let bannerText {
@@ -465,11 +468,24 @@ struct PactCardCompact<Trailing: View>: View {
                 .accessibilityLabel(bannerText)
                 .accessibilityHint("Opens the details")
             } else {
-                Text(status)
-                    .font(.app(13, .semibold))
-                    .foregroundStyle(Color.white.opacity(0.8))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                VStack(spacing: 2) {
+                    if let moodLine {
+                        Text(moodLine)
+                            .font(.app(14, .semibold))
+                            .foregroundStyle(Color.white)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .contentTransition(.opacity)
+                    }
+                    Text(status)
+                        .font(.app(moodLine == nil ? 13 : 12, .semibold))
+                        .foregroundStyle(Color.white.opacity(moodLine == nil ? 0.8 : 0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .animation(.easeInOut(duration: 0.3), value: moodLine)
             }
         }
         .padding(.horizontal, 16)
@@ -594,5 +610,63 @@ private struct Line: Shape {
         p.move(to: CGPoint(x: rect.minX, y: rect.midY))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         return p
+    }
+}
+
+/// One of you on the Today card: the bust, a small badge for how the day is going, and a little hop when you
+/// finish (character genre, docs/DESIGN_LANGUAGE.md). Calm when Reduce Motion is on.
+struct MoodBust: View {
+    var avatar: Avatar?
+    var mood: MemberMood?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hop = false
+
+    var body: some View {
+        BustCircle(avatar: avatar, size: 64, ring: .white, ringWidth: 2, fill: Color.white.opacity(0.92))
+            .scaleEffect(hop ? 1.12 : 1)
+            .overlay(alignment: .bottomTrailing) {
+                badge
+                    .offset(x: 4, y: 2)
+                    .transition(.scale.combined(with: .opacity))
+            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: mood)
+            .onChange(of: mood?.isDone ?? false) { _, done in
+                guard done, !reduceMotion else { return }
+                Haptics.success()
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.45)) { hop = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { hop = false }
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        switch mood {
+        case .done?:
+            badgeShape(Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)), fill: Color.sage)
+        case .going(let n)?:
+            badgeShape(Text("\(n)").font(.app(12, .heavy)).monospacedDigit(), fill: Color.gold)
+        case .behind(let n)?:
+            badgeShape(HStack(spacing: 2) {
+                Image(systemName: "hourglass").font(.system(size: 9, weight: .bold))
+                Text("\(n)").font(.app(12, .heavy)).monospacedDigit()
+            }, fill: Color.gold)
+        case .fresh(_)?:
+            badgeShape(Image(systemName: "sun.max.fill").font(.system(size: 11, weight: .bold)), fill: Color.sand,
+                       foreground: Color.textPrimary)
+        case nil:
+            EmptyView()
+        }
+    }
+
+    private func badgeShape<C: View>(_ content: C, fill: Color, foreground: Color = .white) -> some View {
+        content
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 24, minHeight: 24)
+            .background(Capsule().fill(fill))
+            .overlay(Capsule().stroke(Color.white, lineWidth: 2))
     }
 }

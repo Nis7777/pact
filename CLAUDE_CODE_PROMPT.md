@@ -1,3 +1,5 @@
+> **Design:** before changing any screen, widget or notification, read `docs/DESIGN_LANGUAGE.md` (character genre, voice, rules) and `docs/BRAND.md` (colours).
+
 # PIVOT (read first): couple maxing
 
 **This section supersedes everything below that conflicts with it.** The rest of the spec still describes the
